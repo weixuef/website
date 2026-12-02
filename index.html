@@ -13,6 +13,7 @@
 @media(max-width:620px){html{scroll-padding-top:68px}.wrap{width:calc(100% - 36px)}.header-inner{min-height:58px}.menu{display:flex}.nav{display:none;position:absolute;top:100%;left:0;right:0;padding:6px 18px 12px;background:white;border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;gap:0}.nav.open{display:flex}.nav a{padding:10px 8px}.nav a.active::after{display:none}.hero{grid-template-columns:minmax(0,1fr);gap:22px;padding:30px 0 32px}.portrait{width:132px;grid-row:1;aspect-ratio:4/5}.bio{font-size:15px;margin-top:14px}.profile-links{gap:8px 16px}.section{padding:30px 0}.section-head{margin-bottom:18px;flex-wrap:wrap}.research-grid{grid-template-columns:1fr;gap:24px}.research-figure{aspect-ratio:16/9;margin-bottom:10px}.research-item h3{font-size:16px}.research-item p{font-size:14px}.cv-list li{grid-template-columns:82px minmax(0,1fr);gap:12px}.contact-info{grid-template-columns:70px minmax(0,1fr);gap:7px 10px}.entries li{font-size:14px}.footer{padding:18px 0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}@media print{.site-header,.footer,.profile-links,.cv-download,.skip{display:none!important}.wrap{width:100%}.section{break-inside:avoid}.hero{padding-top:0}.portrait{max-width:120px}body{font-size:12px}}
 .research-figure{width:100%;height:auto;aspect-ratio:auto;background:transparent;border:none;border-radius:0;overflow:visible;display:block}.research-figure img,.research-figure svg{position:static;width:100%;max-width:100%;height:auto;object-fit:contain;display:block}
+#funding-list{overflow-x:auto}.funding-table{width:100%;border-collapse:collapse;font-size:inherit;line-height:1.8}.funding-table td{text-align:left;vertical-align:top;padding:5px 12px 5px 0;border:none;background:transparent}.funding-table td:nth-child(1){width:26%}.funding-table td:nth-child(2){width:30%}.funding-table td:nth-child(3){width:8%;white-space:nowrap}.funding-table td:nth-child(4){width:36%;white-space:nowrap}@media(max-width:620px){.funding-table{min-width:580px;font-size:13px}}
 </style>
 </head>
 <body>
@@ -93,10 +94,10 @@ const SITE = {
   // 每行一个基金项目。可直接粘贴项目名称、基金来源、时间等完整文字。
   // 同样支持行末添加 | https://...（可选）。
   funding: `
-       国家自然科学基金  青年科学基金项目（C类）  DNA超螺旋调控桥接蛋白-DNA共凝聚的非平衡动力学机制研究  主持  2027-01 至 2029-12.
-       福建省自然科学基金项目  活性驱动下胶体环—共聚物体系的拓扑凝胶化机理  主持  2026 至 2029.
-       国家自然科学基金  理论物理专项项目  液液相分离粗化动力学研究  主持  2024-01 至 2024-12. 
-       中国博士后科学基金  面上项目  主持  2023-08 至 2025-01.
+       国家自然科学基金  青年科学基金项目（C类）  主持  2027.01-2029.12
+       福建省自然科学基金  创青项目  主持  2026.05-2029.04
+       国家自然科学基金  理论物理专项项目  主持  2024.01-2024.12
+       中国博士后科学基金  面上项目  主持  2023.08-2025.01
   `,
 
   // Academic background / 学术经历（请核对时间）
@@ -129,7 +130,7 @@ function loadImage(img,raw,onSuccess){const url=safeURL(raw);if(!url)return;img.
 const portrait=$('#portrait-img');portrait.alt='Portrait of '+SITE.name;loadImage(portrait,SITE.photo,()=>$('#portrait-fallback').setAttribute('hidden',''));
 for(const item of SITE.research){const article=node('article','research-item');const fig=node('figure','research-figure');const template=document.getElementById('figure-'+item.fallback);if(template)fig.append(template.content.cloneNode(true));const img=node('img');img.hidden=true;img.alt=item.title;img.decoding='async';fig.append(img);loadImage(img,item.image,()=>{const svg=fig.querySelector('svg');if(svg)svg.setAttribute('hidden','');});article.append(fig,node('h3','',item.title),node('p','',item.description));$('#research-grid').append(article);}
 function renderEntries(id,raw){const container=$(id);const lines=String(raw||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean);if(!lines.length){container.append(node('p','empty','To be updated.'));return;}const ol=node('ol','entries');for(const line of lines){const li=node('li');const match=line.match(/^(.*?)\s+\|\s+(https?:\/\/\S+)\s*$/i);const citation=match?match[1]:line;if(id==='#journal-list'){const parts=citation.split(/(\bX\.\s*Wei\b(?:\(\*\)|\(#\))?)/g);for(const part of parts){if(/^X\.\s*Wei(?:\(\*\)|\(#\))?$/.test(part)){const strong=document.createElement('strong');strong.textContent=part;li.append(strong);}else{li.append(document.createTextNode(part));}}}else{li.textContent=citation;}if(match){const a=node('a','entry-link','Link ↗');if(external(a,match[2])){a.setAttribute('aria-label','Open source for '+citation);li.append(a);}}ol.append(li);}container.append(ol);}
-renderEntries('#journal-list',SITE.journalArticles);renderEntries('#funding-list',SITE.funding);
+function renderFunding(id,raw){const container=$(id);const lines=String(raw||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean);const table=document.createElement('table');table.className='funding-table';const tbody=document.createElement('tbody');for(const line of lines){const parts=line.split(/\s{2,}/);if(parts.length===3)parts.splice(1,0,'');const tr=document.createElement('tr');for(const part of parts){const td=document.createElement('td');td.textContent=part;tr.append(td);}tbody.append(tr);}table.append(tbody);container.append(table);}renderEntries('#journal-list',SITE.journalArticles);renderFunding('#funding-list',SITE.funding);
 for(const item of SITE.cv){const li=node('li');const info=node('div');info.append(node('p','cv-position',item.position),node('p','cv-place',item.place));li.append(node('span','cv-date',item.date),info);$('#cv-list').append(li);}
 if(external($('#cv-pdf'),SITE.cvPDF))$('#cv-pdf').hidden=false;
 if(SITE.email&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(SITE.email)){$('#email-label').hidden=false;$('#email-value').hidden=false;$('#email-link').textContent=SITE.email;$('#email-link').href='mailto:'+SITE.email;}
