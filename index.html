@@ -14,6 +14,8 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}@media print{.site-header,.footer,.profile-links,.cv-download,.skip{display:none!important}.wrap{width:100%}.section{break-inside:avoid}.hero{padding-top:0}.portrait{max-width:120px}body{font-size:12px}}
 .research-figure{width:100%;height:auto;aspect-ratio:auto;background:transparent;border:none;border-radius:0;overflow:visible;display:block}.research-figure img,.research-figure svg{position:static;width:100%;max-width:100%;height:auto;object-fit:contain;display:block}
 #funding-list{overflow-x:auto}.funding-table{width:100%;border-collapse:collapse;font-size:inherit;line-height:1.8}.funding-table td{text-align:left;vertical-align:top;padding:5px 12px 5px 0;border:none;background:transparent}.funding-table td:nth-child(1){width:26%}.funding-table td:nth-child(2){width:30%}.funding-table td:nth-child(3){width:8%;white-space:nowrap}.funding-table td:nth-child(4){width:36%;white-space:nowrap}@media(max-width:620px){.funding-table{min-width:580px;font-size:13px}}
+/* Academic background: supervisor links and responsive layout */
+.cv-supervisor{font-size:14px;color:var(--muted);margin-top:3px;line-height:1.65;overflow-wrap:anywhere}.cv-supervisor a{color:var(--accent);font-weight:500;text-decoration:none;text-underline-offset:3px}.cv-supervisor a:hover{text-decoration:underline}.cv-list li{padding:16px 0}.cv-list li:first-child{padding-top:0}.cv-list li:last-child{padding-bottom:0}.cv-position{font-size:15px;font-weight:600;line-height:1.5}.cv-place{font-size:14px;line-height:1.65;margin-top:2px}.cv-date{line-height:1.6}@media(max-width:620px){.cv-supervisor{font-size:13px}}@media(max-width:480px){.cv-list li{grid-template-columns:minmax(0,1fr);gap:3px;padding:14px 0}.cv-list li:first-child{padding-top:0}.cv-list li:last-child{padding-bottom:0}.cv-date{font-size:13px}.cv-supervisor{margin-top:3px}}
 </style>
 </head>
 <body>
@@ -102,10 +104,40 @@ const SITE = {
 
   // Academic background / 学术经历（请核对时间）
   cv: [
-    {date: 'Current', position: 'Research Assistant', place: 'Fujian Institute of Research on the Structure of Matter, Chinese Academy of Sciences'},
-    {date: '2023-2025', position: 'Postdoc', place: 'University of Chinese Academy of Sciences, School of Physical Sciences'},
-    {date: '2017-2022', position: 'MSc--PhD', place: 'Theoretical Physics, Institute of Theoretical Physics, Chinese Academy of Sciences'},
-    {date: '2013-2017', position: 'BSc', place: 'Physics, Luoyang Normal University'}
+    {
+      date: 'Current',
+      position: 'Research Assistant',
+      place: 'Fujian Institute of Research on the Structure of Matter, Chinese Academy of Sciences',
+      supervisorLabel: 'Group Leader',
+      supervisors: [
+        {name: 'Wei Zhuang', url: 'https://people.ucas.ac.cn/~wzhuang?language=en'}
+      ]
+    },
+    {
+      date: '2023–2025',
+      position: 'Postdoctoral Researcher',
+      place: 'School of Physical Sciences, University of Chinese Academy of Sciences',
+      supervisorLabel: 'Supervisors',
+      supervisors: [
+        {name: 'Xin Zhou', url: 'https://people.ucas.ac.cn/~xzhou?language=en'},
+        {name: 'Fanlong Meng', url: 'https://people.ucas.edu.cn/~fanlong.meng'}
+      ]
+    },
+    {
+      date: '2017–2022',
+      position: 'M.Sc.–Ph.D.',
+      place: 'Theoretical Physics, Institute of Theoretical Physics, Chinese Academy of Sciences',
+      supervisorLabel: 'Advisors',
+      supervisors: [
+        {name: 'Yanting Wang', url: 'https://people.ucas.ac.cn/~0010744'},
+        {name: 'Fanlong Meng', url: 'https://people.ucas.edu.cn/~fanlong.meng'}
+      ]
+    },
+    {
+      date: '2013–2017',
+      position: 'B.Sc.',
+      place: 'Physics, Luoyang Normal University'
+    }
   ],
 
   // 常用网站：可添加、删除或修改；显示于页脚。
@@ -131,7 +163,7 @@ const portrait=$('#portrait-img');portrait.alt='Portrait of '+SITE.name;loadImag
 for(const item of SITE.research){const article=node('article','research-item');const fig=node('figure','research-figure');const template=document.getElementById('figure-'+item.fallback);if(template)fig.append(template.content.cloneNode(true));const img=node('img');img.hidden=true;img.alt=item.title;img.decoding='async';fig.append(img);loadImage(img,item.image,()=>{const svg=fig.querySelector('svg');if(svg)svg.setAttribute('hidden','');});article.append(fig,node('h3','',item.title),node('p','',item.description));$('#research-grid').append(article);}
 function renderEntries(id,raw){const container=$(id);const lines=String(raw||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean);if(!lines.length){container.append(node('p','empty','To be updated.'));return;}const ol=node('ol','entries');for(const line of lines){const li=node('li');const match=line.match(/^(.*?)\s+\|\s+(https?:\/\/\S+)\s*$/i);const citation=match?match[1]:line;if(id==='#journal-list'){const parts=citation.split(/(\bX\.\s*Wei\b(?:\(\*\)|\(#\))?)/g);for(const part of parts){if(/^X\.\s*Wei(?:\(\*\)|\(#\))?$/.test(part)){const strong=document.createElement('strong');strong.textContent=part;li.append(strong);}else{li.append(document.createTextNode(part));}}}else{li.textContent=citation;}if(match){const a=node('a','entry-link','Link ↗');if(external(a,match[2])){a.setAttribute('aria-label','Open source for '+citation);li.append(a);}}ol.append(li);}container.append(ol);}
 function renderFunding(id,raw){const container=$(id);const lines=String(raw||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean);const table=document.createElement('table');table.className='funding-table';const tbody=document.createElement('tbody');for(const line of lines){const parts=line.split(/\s{2,}/);if(parts.length===3)parts.splice(1,0,'');const tr=document.createElement('tr');for(const part of parts){const td=document.createElement('td');td.textContent=part;tr.append(td);}tbody.append(tr);}table.append(tbody);container.append(table);}renderEntries('#journal-list',SITE.journalArticles);renderFunding('#funding-list',SITE.funding);
-for(const item of SITE.cv){const li=node('li');const info=node('div');info.append(node('p','cv-position',item.position),node('p','cv-place',item.place));li.append(node('span','cv-date',item.date),info);$('#cv-list').append(li);}
+for(const item of SITE.cv){const li=node('li');const info=node('div');info.append(node('p','cv-position',item.position),node('p','cv-place',item.place));if(Array.isArray(item.supervisors)&&item.supervisors.length){const p=node('p','cv-supervisor');p.append(document.createTextNode((item.supervisorLabel||(item.supervisors.length===1?'Supervisor':'Supervisors'))+': '));item.supervisors.forEach((s,i)=>{if(i>0)p.append(document.createTextNode(i===item.supervisors.length-1?' and ':', '));const a=node('a','supervisor-link',s.name);if(external(a,s.url)){p.append(a);}else{p.append(document.createTextNode(s.name));}});info.append(p);}li.append(node('span','cv-date',item.date),info);$('#cv-list').append(li);}
 if(external($('#cv-pdf'),SITE.cvPDF))$('#cv-pdf').hidden=false;
 if(SITE.email&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(SITE.email)){$('#email-label').hidden=false;$('#email-value').hidden=false;$('#email-link').textContent=SITE.email;$('#email-link').href='mailto:'+SITE.email;}
 if(SITE.address){$('#address-label').hidden=false;$('#address-value').hidden=false;$('#address-value').textContent=SITE.address;}
